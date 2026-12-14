@@ -20,6 +20,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"os/signal"
@@ -209,7 +210,9 @@ func (b *base) api(addr string) {
 		b.mu.Unlock()
 		pushedStatus, pushedResponse := b.radio.counts()
 		w.Header().Set("Content-Type", "application/json")
+		// "delivered": what the reservoir has given since the fill, as the pod simulator reports it.
 		json.NewEncoder(w).Encode(map[string]interface{}{"patch": st, "connected": b.radio.isConnected(),
+			"delivered":  math.Round((float64(b.units)-st.ReservoirU)*100) / 100,
 			"peripheral": b.peripheral, "pushedStatus": pushedStatus, "pushedResponse": pushedResponse,
 			"commands": cmds, "statusEvery": b.statusEvery.String(), "since": b.started.Format(time.RFC3339)})
 	})

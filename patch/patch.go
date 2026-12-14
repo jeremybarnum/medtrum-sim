@@ -126,14 +126,16 @@ func (pt *Patch) Notification() []byte {
 // the same second changes nothing.
 func (pt *Patch) Tick(nowMs int64) { C.medtrum_patch_tick(pt.p, C.int64_t(nowMs-nowMs%1000)) }
 
-func (pt *Patch) SetState(s byte)          { C.medtrum_patch_set_state(pt.p, C.uint8_t(s)) }
-func (pt *Patch) SetReservoir(pulses int)  { C.medtrum_patch_set_reservoir(pt.p, C.uint16_t(pulses)) }
-func (pt *Patch) SetBattery(raw uint32)    { C.medtrum_patch_set_battery(pt.p, C.uint32_t(raw)) }
-func (pt *Patch) SetFault(state byte)      { C.medtrum_patch_set_fault(pt.p, C.uint8_t(state)) }
-func (pt *Patch) SetAlarmFlags(f uint16)   { C.medtrum_patch_set_alarm(pt.p, C.uint16_t(f)) }
-func (pt *Patch) SetPatchID(id [4]byte)    { C.medtrum_patch_set_patch_id(pt.p, (*C.uint8_t)(unsafe.Pointer(&id[0]))) }
-func (pt *Patch) Authenticated() bool      { return bool(pt.p.authenticated) }
-func (pt *Patch) Subscribed() bool         { return bool(pt.p.subscribed) }
+func (pt *Patch) SetState(s byte)         { C.medtrum_patch_set_state(pt.p, C.uint8_t(s)) }
+func (pt *Patch) SetReservoir(pulses int) { C.medtrum_patch_set_reservoir(pt.p, C.uint16_t(pulses)) }
+func (pt *Patch) SetBattery(raw uint32)   { C.medtrum_patch_set_battery(pt.p, C.uint32_t(raw)) }
+func (pt *Patch) SetFault(state byte)     { C.medtrum_patch_set_fault(pt.p, C.uint8_t(state)) }
+func (pt *Patch) SetAlarmFlags(f uint16)  { C.medtrum_patch_set_alarm(pt.p, C.uint16_t(f)) }
+func (pt *Patch) SetPatchID(id [4]byte) {
+	C.medtrum_patch_set_patch_id(pt.p, (*C.uint8_t)(unsafe.Pointer(&id[0])))
+}
+func (pt *Patch) Authenticated() bool { return bool(pt.p.authenticated) }
+func (pt *Patch) Subscribed() bool    { return bool(pt.p.subscribed) }
 
 // PatchID is the active patch's id (0 when none).
 func (pt *Patch) PatchID() uint16 {

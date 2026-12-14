@@ -157,7 +157,7 @@ func (r *simRadio) current(c *simClient) bool {
 	return r.client == c
 }
 
-func (r *simRadio) serviceID() string     { return r.id + ":" + serviceUUID }
+func (r *simRadio) serviceID() string      { return r.id + ":" + serviceUUID }
 func (r *simRadio) charID(u string) string { return r.serviceID() + ":" + u }
 
 func (r *simRadio) connect(c *simClient) {
@@ -363,7 +363,7 @@ func (r *simRadio) notify(uuid string, value []byte) bool {
 	return true
 }
 
-func (r *simRadio) notifyResponse(frag []byte) bool { return r.notify(writeUUID, frag) }
+func (r *simRadio) notifyResponse(frag []byte) bool  { return r.notify(writeUUID, frag) }
 func (r *simRadio) notifyStatus(payload []byte) bool { return r.notify(readUUID, payload) }
 
 func (r *simRadio) isConnected() bool {

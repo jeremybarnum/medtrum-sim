@@ -37,7 +37,7 @@ func TestSessionAndDelivery(t *testing.T) {
 	if bad[4] == 0 && bad[5] == 0 {
 		t.Fatalf("bad key accepted")
 	}
-	send(t, pt, 3, 2, nil)            // SYNCHRONIZE
+	send(t, pt, 3, 2, nil)                // SYNCHRONIZE
 	send(t, pt, 4, 3, []byte{0xff, 0xff}) // SUBSCRIBE
 	if len(pt.Notification()) == 0 {
 		t.Fatal("no status")
