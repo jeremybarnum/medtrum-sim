@@ -36,6 +36,16 @@ type radioEvents interface {
 	advert() (name string, manufacturer []byte)
 }
 
+// radio is what the base asks of its radio: the Simulator's stand-in
+// (simRadio) or a Bluetooth adapter (bleRadio).
+type radio interface {
+	notifyResponse(frag []byte) bool
+	notifyStatus(payload []byte) bool
+	isConnected() bool
+	counts() (status, response int)
+	hangUp()
+}
+
 // simRadio serves the base to an app in the iOS Simulator through ImpossiBLE:
 // newline-delimited JSON on a Unix socket, the provider's end, behind
 // sportmode-sim's impossible-mux. Adapted from jeremybarnum/pod's
@@ -87,7 +97,7 @@ func (c *simClient) close() {
 	c.conn.Close()
 }
 
-func newSimRadio(ev radioEvents, path, id string) (*simRadio, error) {
+func newSimRadio(ev radioEvents, path, id string) (radio, error) {
 	if c, err := net.Dial("unix", path); err == nil {
 		c.Close()
 		return nil, fmt.Errorf("%s is served by another provider; stop it first", path)

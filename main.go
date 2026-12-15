@@ -1,7 +1,8 @@
-// medtrum-sim: a simulated Medtrum Nano pump base and patch for Loop in the iOS
-// Simulator, behind sportmode-sim's impossible-mux. The patch model is
-// ESP-Sim's portable core (package patch); this file runs it on the Mac's
-// clock, keeps it in a state file and serves a small control API.
+// medtrum-sim: a simulated Medtrum Nano pump base and patch for Loop: in the
+// iOS Simulator, behind sportmode-sim's impossible-mux, or on a Linux
+// Bluetooth adapter (a Raspberry Pi) for a real phone or watch. The patch
+// model is ESP-Sim's portable core (package patch); this file runs it on the
+// machine's clock, keeps it in a state file and serves a small control API.
 //
 // TEST EQUIPMENT ONLY: it delivers no insulin and nothing it reports reflects
 // a real device. Never use it, or an app paired to it, for therapy.
@@ -10,6 +11,8 @@
 // slot with POD_SIM=<this binary> in the rig's .sims file:
 //
 //	medtrum-sim -transport impossible -socket <path> -api :8099 -state <file> [-fresh]
+//
+// On a Raspberry Pi: medtrum-sim -transport ble -api :8083 (see the README).
 package main
 
 import (
@@ -42,7 +45,7 @@ var commandNames = map[byte]string{3: "SYNCHRONIZE", 4: "SUBSCRIBE", 5: "AUTH_RE
 type base struct {
 	mu          sync.Mutex
 	pt          *patch.Patch
-	radio       *simRadio
+	radio       radio
 	statePath   string
 	peripheral  string
 	units       int
@@ -263,7 +266,7 @@ func (b *base) api(addr string) {
 }
 
 func main() {
-	transport := flag.String("transport", "impossible", "only impossible (the iOS Simulator through ImpossiBLE)")
+	transport := flag.String("transport", "impossible", "impossible (the iOS Simulator through ImpossiBLE) or ble (a Linux Bluetooth adapter)")
 	socket := flag.String("socket", "/tmp/impossible-pod.sock", "the provider socket the mux connects to")
 	api := flag.String("api", ":8089", "control API address")
 	state := flag.String("state", "medtrum-state.json", "state file (any name; the rig passes pod-state.toml)")
@@ -272,8 +275,8 @@ func main() {
 	statusEvery := flag.Duration("status-every", time.Second, "push the patch status this often while connected (0: only after a command)")
 	flag.Parse()
 	log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-	if *transport != "impossible" {
-		log.Fatalf("transport %q: only impossible", *transport)
+	if *transport != "impossible" && *transport != "ble" {
+		log.Fatalf("transport %q: want impossible or ble", *transport)
 	}
 	snBytes, err := hex.DecodeString(strings.TrimSpace(*serial))
 	if err != nil || len(snBytes) != 4 {
@@ -303,11 +306,19 @@ func main() {
 	log.Printf("simulating a Medtrum %s, serial %s; patch %d, state %s, %.2f U. TEST EQUIPMENT: delivers nothing.",
 		st.Model, st.Serial, st.PatchID, st.StateName, st.ReservoirU)
 
-	r, err := newSimRadio(b, *socket, b.peripheral)
+	if *transport == "ble" {
+		b.radio, err = newBLERadio(b, b.pt.Serial())
+	} else {
+		b.radio, err = newSimRadio(b, *socket, b.peripheral)
+	}
 	if err != nil {
 		log.Fatal(err)
 	}
-	b.radio = r
+	if s, ok := b.radio.(interface{ start() error }); ok {
+		if err := s.start(); err != nil {
+			log.Fatal(err)
+		}
+	}
 	// The state is saved on a timer; a stop saves it too, so a restart resumes where the patch was.
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGTERM, syscall.SIGINT)

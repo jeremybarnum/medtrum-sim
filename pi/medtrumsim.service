@@ -1,0 +1,14 @@
+[Unit]
+Description=Medtrum Nano patch emulator (in the pod emulator's place, on the USB Bluetooth dongle)
+After=bluetooth.target network-online.target
+Conflicts=podsim.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/medtrum-sim
+ExecStart=/home/pi/medtrum-sim/medtrumsvc.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
