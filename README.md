@@ -82,3 +82,8 @@ glucose from the pod emulator's insulin, not from this patch.
     go test ./patch/
 
 Login with the right key and a wrong one, sync, subscribe, a status push.
+
+## License
+
+GPL-3.0 (`LICENSE`), because the patch core is ESP-Sim's (GPL-3.0). The tables taken from
+MedtrumKit keep their MIT notice (`patch/LICENSE.medtrumkit`).
